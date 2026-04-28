@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Amazon Shortener</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Shortener</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            /* Deep near-black background */
+            --card-bg: #1e1e1e;
+            /* Dark charcoal card */
+            --accent-grey: #4a4a4a;
+            /* Medium gear grey */
+            --gear-dark: #333333;
+            /* Darker gear tone */
+            --text-main: #e0e0e0;
+            /* Off-white text */
+            --text-dim: #888888;
+            /* Muted grey for placeholder */
+            --border-subtle: #2d2d2d;
+            /* Subtle border for separation */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            background-color: #121212;
+            border: 1px solid var(--accent-grey);
+            border-radius: 0.5rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #999999;
+            /* Brightens on focus like polished metal */
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--accent-grey);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #5a5a5a;
+            /* Slightly lighter on hover */
+        }
+
+        button:active {
+            transform: scale(0.97);
+            background-color: var(--gear-dark);
+        }
+
+        ::placeholder {
+            color: var(--text-dim);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Amazon Link Shortener</h2>
+        <input type="text" id="url" placeholder="Paste long Amazon URL here..." autofocus autocomplete="off">
+        <button>Shorten & Copy</button>
+    </div>
+
+    <script>
+        document.querySelector('button').addEventListener('click', function () {
+            const input = document.querySelector('input[type="text"]');
+            const url = input.value.trim();
+
+            // Regex to find the 10-digit Amazon Standard Identification Number (ASIN)
+            const asinMatch = url.match(/(?:\/dp\/|gp\/product\/|exec\/obidos\/asin\/)([A-Z0-9]{10})/i);
+
+            if (asinMatch && asinMatch[1]) {
+                const asin = asinMatch[1];
+                const shortUrl = `https://www.amazon.com/dp/${asin}`;
+
+                // Update input field with the "grinded" version
+                input.value = shortUrl;
+
+                // Copy to clipboard
+                navigator.clipboard.writeText(shortUrl).then(() => {
+                    const btn = document.querySelector('button');
+                    const originalText = btn.innerText;
+
+                    btn.innerText = "Copied!";
+                    btn.style.backgroundColor = "#22c55e"; // Success green
+
+                    setTimeout(() => {
+                        btn.innerText = originalText;
+                        btn.style.backgroundColor = ""; // Revert to CSS variable
+                    }, 2000);
+                });
+            } else {
+                alert("Please paste a valid Amazon product URL.");
+            }
+        });
+
+        // Automatically trigger when the 'Enter' key is pressed
+        document.getElementById('url').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                document.querySelector('button').click();
+            }
+        });
+    </script>
+</body>
+
+</html>
