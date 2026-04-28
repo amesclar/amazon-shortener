@@ -1,0 +1,14 @@
+amz() {
+  # Extract the 10-character ASIN product code using regex
+  local asin=$(echo "$1" | sed -nE 's/.*(dp|gp\/product)\/([a-zA-Z0-9]{10}).*/\2/p')
+  
+  if [[ -n "$asin" ]]; then
+    local short_url="https://www.amazon.com/dp/$asin"
+    # Copy to Mac clipboard without trailing newline
+    echo -n "$short_url" | pbcopy
+    echo "✨ Copied to clipboard: $short_url"
+  else
+    echo "❌ No product code (ASIN) found in the URL."
+  fi
+}
+
